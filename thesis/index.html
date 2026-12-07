@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Proposta de Trabalho de Conclusão de Curso - Victor Nascimento Ribeiro</title>
+    <title>Probabilistic Machine Learning para Quantificação de Incertezas em Segmentação de Imagens | Victor Nascimento Ribeiro</title>
     <style>
         body {
             font-family: "Times New Roman", Times, serif;
@@ -86,11 +86,11 @@
 <div class="paper-container">
     <header>
         <div class="institution">
-            Instituto de Matemática e Estatística - IME<br>
+            Instituto de Matemática, Estatística e Ciência da Computação - IME<br>
             Universidade de São Paulo - USP
         </div>
-        <h1>Proposta de Trabalho de Conclusão de Curso</h1>
-        <span class="title-research">Quantificação de Incerteza na Previsão de Propagação de Incêndios Florestais a partir de Séries Temporais Multiespectrais</span>
+        <h1>Trabalho de Conclusão de Curso</h1>
+        <span class="title-research">Probabilistic Machine Learning para Quantificação de Incertezas em Segmentação de Imagens</span>
         
         <div class="authors">
             <strong>Victor Nascimento Ribeiro</strong><br>
@@ -100,91 +100,26 @@
     </header>
 
     <section>
-        <h2>1. Introdução</h2>
+        <h2>Resumo</h2>
         <p>
-            Modelos de deep learning têm alcançado bom desempenho em tarefas de previsão de propagação de incêndios florestais a partir de séries temporais multiespectrais de sensoriamento remoto, aprendendo diretamente a partir de dados históricos de fogo ativo, meteorologia e topografia. A tarefa é formulada como segmentação semântica binária: dado um conjunto de observações diárias de um incêndio ativo, o modelo prevê o mapa binário de fogo ativo do dia seguinte. No entanto, a grande maioria dos modelos produz um único mapa de segmentação determinístico, sem qualquer indicação de onde ou por que o modelo pode estar errado.
+            Saber quanto confiar na máscara prevista por uma rede de segmentação é tão importante quanto a própria máscara, principalmente quando ela orienta decisões de risco. Existem muitos métodos para estimar essa incerteza, mas eles costumam ser propostos e avaliados com arquiteturas, dados e métricas distintos, o que impede compará-los. Este trabalho compara, em condições controladas, seis configurações de quantificação de incerteza (um modelo determinístico, MC Dropout, Variational Bayesian Neural Network, SWAG, Stochastic Segmentation Network e Probabilistic U-Net), todas sobre o mesmo backbone, partição de dados e protocolo, na previsão da propagação diária de incêndios florestais com o conjunto Next Day Wildfire Spread. Os métodos são avaliados em quatro eixos: qualidade da segmentação, calibração, qualidade da incerteza e custo computacional de cada método, com intervalos de confiança por bootstrap sobre as imagens de teste. Os resultados mostram que o SSN é o melhor em segmentação e melhora de forma significativa o F1 do determinístico (0,687 contra 0,653); o SWAG melhora pouco, o MC Dropout empata, e Probabilistic U-Net e BNN ficam abaixo. SWAG, BNN, SSN e MC Dropout ficam bem calibrados (ECE entre 0,03 e 0,08, contra 0,15 do determinístico), e BNN e SSN têm a melhor ordenação dos erros pela incerteza; o SSN o faz a um custo de 1,1 vez o do determinístico, contra 64 a 128 vezes o dos métodos de amostragem sobre pesos
         </p>
-        <p>
-            O problema é especialmente crítico neste domínio, que apresenta fontes de incerteza complexas: rótulos ruidosos gerados automaticamente pelo produto VIIRS de fogo ativo (afetados por cobertura de nuvens e fumaça), classes extremamente desbalanceadas (~0,1% dos pixels representam fogo ativo) e estocásticidade física inerente à propagação do fogo. Ignorar essas incertezas pode levar a decisões equivocadas em situações de alto impacto como planejamento de evacuações e alocação de recursos de combate a incêndios.
-        </p>
-        <p>
-            A quantificação de incerteza (UQ: Uncertainty Quantification) em redes neurais é um campo ativo de pesquisa e oferece ferramentas para que modelos expressem suas limitações de forma quantificada. Na literatura, as incertezas preditivas são geralmente decompostas em dois tipos fundamentais [1]:
-        </p>
+        <p><strong>Palavras-chave:</strong> quantificação de incerteza; segmentação semântica; incêndios florestais; calibração; aprendizado profundo bayesiano.</p>
+    </section>
+
+    <section>
+        <h2>Materiais</h2>
         <ul>
-            <li><strong>Incerteza Aleatória (AU):</strong> inerente aos dados, decorrente de ruído intrínseco, ambiguidade de fronteira e variabilidade de anotação. Não pode ser reduzida com mais dados.</li>
-            <li><strong>Incerteza Epistêmica (EU):</strong> relacionada ao desconhecimento do modelo, causada por escassez de dados de treinamento ou por amostras fora da distribuição (out-of-distribution). Pode ser reduzida com mais dados representativos.</li>
-        </ul>
-        <p>
-            Apesar do crescente interesse em UQ na área de visão computacional, uma lacuna importante persiste: a avaliação sistemática e comparativa de métodos de UQ para segmentação semântica no domínio de sensoriamento remoto ainda é escassa, conforme apontado por Rey et al. (2025) [2].
-        </p>
-        <p>
-            No contexto específico de previsão de propagação de incêndios, o trabalho de Chakravarty (2025) [3] apresenta a primeira análise sistemática de incerteza espacial nessa tarefa. No entanto, trata-se de um estudo preliminar, com escopo metodológico pequeno e avaliação restrita em termos de métricas e cenários experimentais, o que reforça a necessidade de investigações mais abrangentes nesse domínio.
-        </p>
-        <p>
-            Mais recentemente, Christensen et al. (2026) [4] realizaram uma comparação direta e sistemática entre diversos métodos de quantificação de incerteza utilizando imagens médicas, avaliando não apenas a acurácia de segmentação, mas também a qualidade das estimativas de incerteza e sua calibração. Dessa forma, este trabalho propõe um estudo comparativo entre abordagens de UQ aplicadas à previsão de propagação de incêndios florestais a partir de séries temporais multiespectrais. O objetivo é implementar e avaliar diferentes métodos sobre o dataset WildfireSpreadTS [10], comparando-os em termos de acurácia de segmentação, calibração, qualidade das estimativas de incerteza e eficiência computacional.
-        </p>
-    </section>
-
-    <section>
-        <h2>2. Metodologia</h2>
-        <h3>2.1 Métodos a Comparar</h3>
-        <p>Esse trabalho tem como objetivo implementar e avaliar alguns dos seguintes métodos:</p>
-        <ol>
-            <li><strong>Baseline Determinístico:</strong> Segmentação sem quantificar incerteza.</li>
-            <li><strong>Para a incerteza epistêmica:</strong>
-                <ul>
-                    <li>Monte Carlo Dropout (MC Dropout): mantém o dropout ativo na inferência, realizando múltiplos forward passes estocásticos para aproximar a distribuição posterior dos parâmetros [5].</li>
-                    <li>Deep Ensembles: treina múltiplos modelos com inicializações aleatórias distintas e agrega suas predições [6].</li>
-                    <li>Test-Time Augmentation (TTA): aplica transformações aleatórias à entrada em tempo de inferência e agrega os resultados.</li>
-                </ul>
-            </li>
-            <li><strong>Para a incerteza aleatória:</strong>
-                <ul>
-                    <li>Probabilistic U-Net: combina uma U-Net com um Variational Autoencoder (VAE) para amostrar múltiplas segmentações plausíveis, capturando a distribuição sobre possíveis predições [7].</li>
-                    <li>Stochastic Segmentation Networks (SSN): modela diretamente a distribuição de probabilidade sobre máscaras de segmentação no espaço de logits, capturando correlações espaciais [8].</li>
-                    <li>Modelos de Difusão (DDPM): modelos generativos que aprendem a distribuição de segmentações plausíveis por meio de um processo iterativo de denoising [9].</li>
-                </ul>
-            </li>
-        </ol>
-
-        <h3>2.2 Dataset</h3>
-        <p>Será utilizado o dataset público <strong>WildfireSpreadTS</strong> [10]: 607 eventos de incêndio nos Estados Unidos (2018–2021), totalizando 13.607 imagens diárias a 375 m de resolução espacial. Cada amostra consiste em uma janela temporal de até 5 dias de observações com 23 canais multimodais (bandas espectrais VIIRS, índices de vegetação NDVI/EVI2, dados meteorológicos, topografia e cobertura do solo), e o alvo é o mapa binário de fogo ativo do dia seguinte. A avaliação é feita com validação cruzada de 12 folds por ano.</p>
-
-        <h3>2.3 Experimentos</h3>
-        <p>
-            Cada método será avaliado em três eixos: qualidade de segmentação, qualidade das estimativas de incerteza e eficiência computacional. As métricas específicas para cada eixo serão definidas no decorrer do projeto.
-        </p>
-    </section>
-
-    <section>
-        <h2>3. Plano de Atividades</h2>
-        <p>O trabalho será desenvolvido ao longo dos dois semestres de 2026, conforme o cronograma de atividades a seguir:</p>
-        <ol>
-            <li>Revisão aprofundada da literatura sobre UQ em segmentação de imagens [Meses 1-2]</li>
-            <li>Configuração do ambiente experimental: download e pré-processamento do dataset e implementação do pipeline base de segmentação sem UQ [Meses 2-3]</li>
-            <li>Implementação e validação dos métodos de EU: MC Dropout, Deep Ensembles, TTA. Validação com baseline determinístico [Meses 3-4]</li>
-            <li>Implementação e validação dos métodos de AU: Probabilistic U-Net, SSN e modelo de difusão condicional [Meses 3-6]</li>
-            <li>Execução dos experimentos comparativos: definir e implementar as métricas e o protocolo de avaliação dos métodos [Meses 4-6]</li>
-            <li>Análise quantitativa/qualitativa dos resultados e mapas de incerteza [Meses 6-7]</li>
-            <li>Escrita da monografia e organização do código desenvolvido com scripts para reprodução [Meses 6-8]</li>
-        </ol>
-    </section>
-
-    <section>
-        <h2>Referências</h2>
-        <ul class="reference-list">
-            <li>[1] Kendall, A., Gal, Y. What Uncertainties Do We Need in Bayesian Deep Learning for Computer Vision? NeurIPS, 2017.</li>
-            <li>[2] Rey, M. et al. Uncertainty Evaluation of Segmentation Models for Earth Observation. arXiv:2510.19586, 2025.</li>
-            <li>[3] Chakravarty, A. Spatial uncertainty quantification in wildfire forecasting for climate-resilient emergency planning. NeurIPS, 2025.</li>
-            <li>[4] Christensen, J. et al. Rethinking Uncertainty Quantification and Entanglement in Image Segmentation. arXiv:2603.18792, 2026.</li>
-            <li>[5] Gal, Y., Ghahramani, Z. Dropout as a Bayesian Approximation: Representing Model Uncertainty in Deep Learning. ICML, 2016.</li>
-            <li>[6] Lakshminarayanan, B., Pritzel, A., Blundell, C. Simple and Scalable Predictive Uncertainty Estimation Using Deep Ensembles. NeurIPS, 2017.</li>
-            <li>[7] Kohl, S. et al. A Probabilistic U-Net for Segmentation of Ambiguous Images. NeurIPS, 2018.</li>
-            <li>[8] Monteiro, M. et al. Stochastic Segmentation Networks: Modelling Spatially Correlated Aleatoric Uncertainty. NeurIPS, 2020.</li>
-            <li>[9] Rahman, A. et al. Ambiguous Medical Image Segmentation Using Diffusion Models. CVPR, 2023.</li>
-            <li>[10] Gerard, S. et al. WildfireSpreadTS: A dataset of multi-modal time series for wildfire spread prediction. NeurIPS Datasets and Benchmarks Track, 2023.</li>
+            <li><strong>Monografia (PDF):</strong><br><a href="monografia.pdf">Baixar a monografia</a></li>
+            <li><strong>Pôster (PDF):</strong><br><a href="poster.pdf">Baixar o pôster</a></li>
+            <li><strong>Slides (PDF):</strong><br><a href="slides.pdf">Baixar os slides</a></li>
+            <li><strong>Código:</strong><br><a href="https://github.com/victor-nasc/FlowMatching-UQ">Repositório no GitHub</a></li>
         </ul>
     </section>
+
+    <hr>
+    <p><a href="../">← Voltar à página inicial</a></p>
+
 </div>
 
 </body>
